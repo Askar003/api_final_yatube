@@ -24,7 +24,7 @@ class Post(models.Model):
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='posts')
     group = models.ForeignKey(
-        Group, on_delete=models.SET_NULL, null=True, 
+        Group, on_delete=models.SET_NULL, null=True,
         related_name='posts', blank=True)
     image = models.ImageField(
         upload_to='posts/', null=True, blank=True)
@@ -44,10 +44,13 @@ class Comment(models.Model):
 
 
 class Follow(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='subscriptions')
-    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name='subscribers')
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='subscriptions')
+    following = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='subscribers')
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=['user', 'following'], name='unique_follow')
-            ]
+            models.UniqueConstraint(
+                fields=['user', 'following'], name='unique_follow')
+        ]

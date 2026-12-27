@@ -1,9 +1,15 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import filters
 
 from .permissions import AuthorOrReadOnly
-from .serializers import PostSerializer, GroupSerializer, CommentSerializer
+from .serializers import (
+    PostSerializer,
+    GroupSerializer,
+    CommentSerializer,
+    FollowSerializer)
 from posts.models import Post, Group
 
 
@@ -32,8 +38,22 @@ class CommentViewSet(ModelViewSet):
         return post.comments.all()
 
     def perform_create(self, serializer):
-        post = get_object_or_404(Post, pk=(self.kwargs.get('post_id')))
+        post = get_object_or_404(
+            Post, pk=(self.kwargs.get('post_id')))
         serializer.save(
             author=self.request.user,
             post=post,
         )
+
+
+class FollowViewSet(ModelViewSet):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = FollowSerializer
+    filter_backends = (filters.SearchFilter,)
+    search_fields = ('following__username',)
+
+    def get_queryset(self):
+        return self.request.user.subscriptions.all()
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
